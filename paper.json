@@ -2,5 +2,30 @@
   "title": "Batch learnability separates the current and prefix protocols in smoothed online classification",
   "author": "Yuanhongde Wang",
   "status": "preprint",
-  "problem_source": {"venue": "NeurIPS 2024", "authors": "Raman, Subedi and Tewari", "locator": "Section 2.1, pp. 3–4", "url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/7ddf0b49a46f57b8d7835e942c45f7fe-Paper-Conference.pdf#page=3"}
+  "problem_source": {
+    "venue": "NeurIPS 2024",
+    "authors": "Raman, Subedi and Tewari",
+    "locator": "Section 2.1, pp. 3–4",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/7ddf0b49a46f57b8d7835e942c45f7fe-Paper-Conference.pdf#page=3"
+  },
+  "problemSources": [
+    {
+      "label": "NeurIPS 2024 · Raman–Subedi–Tewari, §2.1, pp. 3–4",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/7ddf0b49a46f57b8d7835e942c45f7fe-Paper-Conference.pdf#page=3"
+    }
+  ],
+  "date": "2026-12-15",
+  "authors": [
+    {
+      "name": "Yuanhongde Wang",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "version": "1.0.0",
+  "license": "MIT",
+  "pdf": "paper/main.pdf",
+  "tex": "paper/main.tex",
+  "zenodoDoi": "10.5281/zenodo.25215998",
+  "verification": "Sublinear regret for jointly measurable current-only labeling; a realizable prefix-label counterexample has expected regret at least T/2. Seven Lean checks cover two finite lemmas.",
+  "aiDisclosure": "AI tools assisted research, drafting, and verification; internal review is not external peer review."
 }
