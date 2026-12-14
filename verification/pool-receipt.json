@@ -1,0 +1,57 @@
+{
+  "source": {
+    "PlantedPool": "18d5a3b0c3468b6c228649fecbc3ba4b7dc2fe8d4a364cf0b6b8a50c9da54708"
+  },
+  "rows": [
+    {
+      "name": "PlantedPool",
+      "rc": 0,
+      "elapsed": 2.515,
+      "rss_sample": 960148,
+      "rss_child_highwater": 959692,
+      "min_mem": 8474580,
+      "min_disk": [
+        6439384,
+        5103192
+      ],
+      "stdout_sha": "8c59e7d158f14fcaaa433bcde21da19cef70d79c22a1e9b7a2d80fcc9644a4e8",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": null
+    }
+  ],
+  "axioms": [
+    [
+      "SmoothedPool.weightedSpotSum",
+      [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    ],
+    [
+      "SmoothedPool.densityZeroEach",
+      [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    ],
+    [
+      "SmoothedPool.likelihoodIdentity",
+      [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    ],
+    [
+      "SmoothedPool.jointLikelihood",
+      [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    ]
+  ],
+  "pin": "0df444a360eaa60ab8c11dca51a86af692955474"
+}

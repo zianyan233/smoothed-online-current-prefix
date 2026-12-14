@@ -1,0 +1,49 @@
+{
+  "source": {
+    "LedgerCap": "aa481bc2a6676dfb45395eff731015ec39c67fb38c905c5e2beb8d77d9143bf3"
+  },
+  "rows": [
+    {
+      "name": "LedgerCap",
+      "rc": 0,
+      "elapsed": 2.618,
+      "rss_sample": 893804,
+      "rss_child_highwater": 904020,
+      "min_mem": 8496272,
+      "min_disk": [
+        6439508,
+        5103192
+      ],
+      "stdout_sha": "10086dc1af7d4df2b7f48ca24baedab4c96a2683d6c4e213df3ae87149b2261f",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": null
+    }
+  ],
+  "axioms": [
+    [
+      "SmoothedLedger.cumulativeCharge",
+      [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    ],
+    [
+      "SmoothedLedger.normalizedAppendCharge",
+      [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    ],
+    [
+      "SmoothedLedger.appendCap",
+      [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    ]
+  ],
+  "pin": "0df444a360eaa60ab8c11dca51a86af692955474"
+}

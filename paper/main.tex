@@ -1,0 +1,310 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\IfFileExists{fonts/lmroman10-regular.otf}{
+\setmainfont{lmroman10-regular.otf}[Path=fonts/,BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setmathfont{latinmodern-math.otf}[Path=fonts/]
+\setmonofont{lmmono10-regular.otf}[Path=fonts/]
+}{\setmainfont{Latin Modern Roman}\setmathfont{Latin Modern Math}}
+\newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill\rule{.65ex}{.65ex}\par}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\XX}{\mathcal X}
+\newcommand{\YY}{\mathcal Y}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\TV}{\operatorname{TV}}
+\setlength{\emergencystretch}{2em}
+\title{Batch learnability separates the current and prefix protocols in smoothed online classification}
+\author{Yuanhongde Wang\\
+\small\href{https://orcid.org/0009-0002-0915-1481}{ORCID 0009-0002-0915-1481}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+
+Raman, Subedi, and Tewari distinguish three ways an oblivious adversary may label independently drawn smooth inputs. For the first, where the label at time \(t\) is a fixed measurable function of the current input alone, a jointly measurable agnostic PAC rule implies sublinear minimax expected regret. The proof works for arbitrary measurable input spaces with a measurable label diagonal and uses upper expectation if the hindsight supremum is not measurable. For the second, where the label may use the prefix, we give a multiclass example on standard Borel spaces with a jointly Borel proper agnostic PAC rule and size-one compression for which minimax regret is at least \(T/2\), even under one known iid uniform input law and with zero hindsight loss almost surely. The third, whole-sample protocol was already separated by Raman, Subedi, and Tewari.
+
+\end{abstract}
+\section{Protocols and quantifiers}
+
+Let \(\mathcal H\subseteq Y^X\) be nonempty, let \(\mu\) be a known probability measure on \(X\), and fix \(0<\sigma\le1\). The horizon-\(T\) learner may depend on \(\mathcal H,\mu,\sigma,T\), and at time \(t\) it sees \(X_{1:t},Y_{<t}\) and uses independent private coins. Given the learner, the adversary fixes \(\nu_1,\ldots,\nu_T\le\mu/\sigma\) and all labeling maps before the random inputs and coins are drawn; then \(X_t\sim\nu_t\) independently. The first protocol uses \(Y_t=g_t(X_t)\) and the second \(Y_t=g_t(X_{1:t})\). The third permits \(Y_t=g_t(X_{1:T})\). In the first protocol the supremum over maps is \textbf{outside} the expectation over the input draw. The question is the minimax rate, taking an infimum over learners followed by a supremum over these schedules, for fixed \(\mu,\sigma\).
+
+In \S{}2.1, pp. 3--4, of Raman, Subedi, and Tewari~\cite{RST}, the distributions are fixed before sampling; the first and second protocols are explicitly distinguished from the third, used for their separation. Appendix A, Definition 4, is agnostic and permits an improper PAC rule. Our positive conclusion uses explicit joint measurability, not an unstated assertion that the literal set-theoretic PAC definition automatically supplies it.
+
+\paragraph{Related work and provenance.}
+The use of labels that identify paths is not new. Hanneke, Moran, and Shafer~\cite{HMS}, Claim~5.4, assign distinct labels to distinct edges of a binary tree in the transductive setting on a fixed ordered finite domain. Raman, Subedi, and Tewari~\cite{RST} explicitly credit this precedent and use self-identifying labels in their smoothed separation. Our prefix result instead uses one measurable transcript class and deterministic Borel prefix maps for independent uniform inputs, without access to future inputs. Blanchard~\cite{Blanchard} proves agnostic smoothed regret guarantees without a known reference measure for binary VC classes and in real-valued regression under fat-shattering conditions. Those results do not cover exact-match loss on unrestricted multiclass labels; our positive result assumes a known reference measure and restricts the labeling protocol.
+
+\section{Current-input labels: no separation under joint measurability}
+\label{sec:current}
+
+\begin{theorem}[Current-input labels]\label{thm:current}
+Let \((X,\XX)\) be any measurable space. Suppose the diagonal of the nonempty label space \((Y,\YY)\) belongs to \(\YY\otimes\YY\). Let \(\varnothing\ne\HH\subseteq Y^X\) have an agnostic PAC rule with jointly measurable predictions
+\(A_n:(X\times Y)^n\times X\to Y\).
+It suffices that for every \(0<\epsilon,\delta<1\) there be a common \(m(\epsilon,\delta)\) such that for all \(n\ge m(\epsilon,\delta)\), on any nonempty uniform finite list of labeled points with repetitions allowed, the rule trained on \(n\) independent uniform draws has list error at most the best list error in \(\HH\) plus \(\epsilon\), with probability at least \(1-\delta\). Here list error is a finite average over indices. The rule may use a jointly measurable independent seed, retained by each fitted predictor. No measurable parametrization of \(\HH\) is required.
+
+For any fixed \(\mu,\sigma\) as above, with measurable current-input maps \(g_i:X\to Y\), the minimax regret
+\[
+\begin{aligned}
+\inf_{\mathcal A}\ \sup_{(\nu_i,g_i)_{i=1}^T}
+\E_X^*\!\Bigg[&
+ \sup_{h\in\HH}\sum_{i=1}^T\ind\{h(X_i)=Y_i\}\\
+ &-\E_U\sum_{i=1}^T\ind\{\mathcal A_i(X_{\le i},Y_{<i},U)=Y_i\}
+\Bigg]
+\end{aligned}
+\]
+is \(o(T)\). The infimum is over jointly measurable online procedures with independent private randomness \(U\), chosen without knowing the schedule. Upper expectation \(\E^*\) is the infimum of integrals of measurable majorants; it agrees with expectation for measurable or completion-measurable integrands.
+\end{theorem}
+
+\paragraph{Proof strategy.}
+Write \(Z_i=(X_i,Y_i)\), \(P_i=\operatorname{law}(Z_i)\), and \(Q_s=s^{-1}\sum_{i\le s}P_i\). The \(Z_i\) are independent. We learn a bounded dictionary from past records, control all hindsight hits missed by the dictionary, and compete on its finite slots. The last step needs a measurable policy for every learned dictionary, not a separate arbitrary choice for each one.
+
+\subsection{A measurable saturation proxy}\label{sec:proxy}
+
+For a measurable mask \(M:X\times Y\to\{0,1\}\) and \(0<e<1/10\), take \(m_1=m(e/3,e/3)\ge1\). Choose \(\ell\) so that
+\(\Pr\{\operatorname{Bin}(\ell,e/3)<m_1\}\le e/3\).
+On \(\ell\) independent training observations with common law \(Q\), fit \(A_{m_1}\) to the first \(m_1\) records with \(M=1\), or use a fixed default if there are too few. For the resulting predictor \(a\) and an independent test \(Z=(X,Y)\sim Q\), put
+\[
+ B(Q,M)=\E\big[M(Z)\ind\{a(X)=Y\}\big].
+\]
+This is a bounded measurable integral in any jointly measurable parameters of \(M\). For every empirical law \(R\) on a finite list and every \(h\in\HH\),
+\begin{equation}\label{eq:proxy}
+ R[M\ind\{h(X)=Y\}]\le B(R,M)+e.
+\end{equation}
+Indeed, mask mass at most \(e/3\) is trivial. Otherwise, conditional on enough hits, the retained records are independent draws from the conditional empirical law: the hit positions do not bias their values. This law is uniform on a sublist, including repetitions. Failure to retain enough, PAC failure, and PAC excess cost at most \(e/3\) each.
+
+For an \(n\)-list \(w\), let \(U_n(w,M)=B(\operatorname{emp}(w),M)+e\). It is jointly measurable by finite averaging over training and test indices, and dominates every empirical masked score by \eqref{eq:proxy}. For \(n\) independent \(Q\) observations \(W\), if \(\binom{\ell+1}{2}/n\le e\), then
+\begin{equation}\label{eq:collision}
+ \E U_n(W,M)\le B(Q,M)+2e.
+\end{equation}
+Resample \(\ell\) training indices and one test index with replacement. On distinct indices their observations have the independent \(Q\) law, and the probability of repetition is at most the displayed ratio. This controls empirical hindsight without a uniform convergence assumption on \(\HH\).
+
+\subsection{A dictionary trained from fresh ledger entries}\label{sec:ledger}
+
+Fix \(\beta=1/r\) for an integer \(r\ge2\). For \(T\ge r\) set \(s_j=\lceil jT/r\rceil\), \(j=0,\ldots,r\); shorter horizons may use a default predictor. At each \(s=s_j\), \(1\le j<r\), use only data through \(s\). The dictionary \(D\) starts empty and only grows. Let \(M_D(x,y)=1\) if no predictor in \(D\) gives label \(y\) at \(x\), and zero otherwise.
+
+First consider an ideal pass using independent \(Q_s\) draws with \(D\) fixed. Produce \(k\) independent candidates by the masked training procedure. Validate each candidate's masked reward on \(v\) more fresh observations. If any estimate is at least \(3e\), append one such candidate by a fixed tie rule and run another pass at the same checkpoint. Otherwise, stop and enter the next block with \(D\) fixed.
+
+A candidate's true masked reward \(W\in[0,1]\) has mean \(B=B(Q_s,M_D)\). If \(B>6e\), then \(\Pr(W\ge4e)\ge2e\) since \(\E W\le4e+\Pr(W\ge4e)\). Thus validation accurate to \(e\) makes every append worth at least \(2e\), and a pass with a candidate of reward at least \(4e\) must append. Cap the number of appends at \(K=\lfloor1/(2e\beta)\rfloor\) and the total passes at \(M_0=K+r\); a proposed overrun triggers a fallback. For \(0<\delta<1\), choose integers
+\[
+ k\ge\frac{\log(2M_0/\delta)}{2e},\qquad
+ v\ge\frac{\log(4M_0 k/\delta)}{2e^2}.
+\]
+Conditioning on just the ideal ledger before each pass, the probability of missing all \(4e\) candidates when \(B>6e\) is at most \(\exp(-2ek)\); that of any validation error exceeding \(e\) is at most \(2k\exp(-2ve^2)\) by Hoeffding's inequality. A union bound costs at most \(\delta\). Each valid append covers at least \(2es\ge2e\beta T\) previously uncovered mass under \(\sum_i\delta_i\otimes P_i\) on time-tagged examples, counting only \(i\le s\). These charges are disjoint even across checkpoints since \(D\) only grows. Total mass is \(T\), so \(K\) appends suffice, with at most \(r-1\) additional stopping passes. On this good event every stop certifies \(B(Q_s,M_D)\le6e\).
+
+In the actual procedure store the stream and draw fresh independent uniform indices in \([s]\) for at most \(B_0=M_0 k(\ell+v)\) reads. The dictionary controller only uses its ledger and independent coins, never the rest of the stream, the block predictor's actions or its summaries. For a coupling, use the actual record on first inspection of an index and an independent fresh \(P_i\) copy on each later inspection in the ideal procedure. Uninspected records retain their independent laws given the ledger alone, since scheduling is fixed and selection uses only that ledger. This realizes the ideal mixture draws. The real procedure may abort at the first repeated index. The probability of mismatch is at most \(\binom{B_0}{2}/(\beta T)\), irrespective of which passes become active. We do not claim independent mixture sampling conditional on no collision or on the entire observed past.
+
+At the start of each later block, the event that the controller has failed or \(B(Q_s,M_D)>6e\) is past-measurable and has probability at most
+\(\delta+\binom{B_0}{2}/(\beta T)\).
+The future records retain their product laws given the past. We never condition a block on success of the full run.
+
+\subsection{A common measurable bound on omitted hits}\label{sec:omitted}
+
+Choose measurable versions \(f_i=d\nu_i/d\mu\) in \([0,1/\sigma]\) and put
+\[
+ \begin{gathered}
+ F_s(x,y)=\sum_{i\le s}f_i(x)\ind\{g_i(x)=y\},\qquad
+ G(x)=\sum_{i\le T} f_i(x),\\
+ p_x(y)=\begin{cases}F_T(x,y)/G(x),&G(x)>0,\\0,&\text{otherwise.}\end{cases}
+ \end{gathered}
+\]
+These are measurable by the diagonal assumption. At each \(x\) the positive mass labels lie among the finitely many \(g_i(x)\); no measurable enumeration or regular conditional law is needed. The masks in this section are for analysis only, not made available to the learner.
+
+\paragraph{Diffuse labels.}
+Fix \(0<\alpha<1\) and put \(M_{\rm lo}(x,y)=\ind\{p_x(y)\le\alpha\}\).
+Under \(Q_T\), any fitted measurable predictor has masked reward at most \(\alpha\): the credited density at its selected label is at most \(\alpha G(x)/T\) relative to \(\mu\), and \(\int G/T\,d\mu=1\). Thus \(B(Q_T,M_{\rm lo})\le\alpha\).
+
+Given the stream, draw \(n\) independent uniform indices in \([T]\). For a fixed path and \(h\), the average of its raw subsample masked hit fraction over these indices equals its full diffuse hit fraction. Correct repeated indices by independent \(P_i\) redraws after the first occurrence. The corrected list is unconditionally iid \(Q_T\). Pathwise, the raw masked score is at most \(U_n\) of the corrected list plus the indicator of a repeated index. Integrating the auxiliary draws with the original path fixed gives a common measurable majorant for all \(h\) with expectation at most
+\(\alpha+2e+\binom n2/T\)
+by \eqref{eq:collision}. These integrals use explicit independent index draws and ghost observations; there is no disintegration with respect to a possibly nonmeasurable optimizer.
+
+\paragraph{Heavy but not rich.}
+At each \(x\) at most \(1/\alpha\) labels have \(p_x(y)>\alpha\). For the block following \(s\), call \((x,y)\) rich if \(F_s(x,y)\ge\gamma T\), with \(0<\gamma<1\). At fixed \(x,y\), the total density contribution from nonrich blocks is at most
+\(\gamma T+(\beta T+1)/\sigma\):
+the last such block starts below \(\gamma T\) cumulative density and has length at most \(\beta T+1\). Summing over heavy labels pointwise and integrating bounds the expected fraction of observed heavy nonrich records by
+\([\gamma+(\beta+1/T)/\sigma]/\alpha\).
+The observed count is a finite measurable sum over time indices. Charge the first block separately by \(\beta+1/T\).
+
+\paragraph{Rich labels.}
+For a later block of length \(b\) following \(s\), let \(\bar P\) be its average law, and \(\xi\) the restriction of \(\bar P\) to rich examples. Then
+\(\xi\le C Q_s\) for \(C=1/(\sigma\gamma)>1\).
+Indeed the block's average density at each \(x,y\) is at most \(1/\sigma\), whereas the \(Q_s\) density at a rich label is at least \(\gamma T/s\ge\gamma\). This comparison uses only finite sums of densities at fixed \(x\).
+
+Put \(p=\xi(X\times Y)\) and fix \(0<\zeta<1\). If \(p\le\zeta\), use the realized rich fraction, of expectation at most \(\zeta\). Otherwise take integers \(L\ge4C/\zeta\), \(n\ge L\) with \(\binom{\ell+1}2/n\le e\), and \(m=\lfloor n/L\rfloor\ge n/(2L)\). Use the same \(n\) in the diffuse estimate. The following reverse thinning supplies an upper bound simultaneously for every \(h\).
+\begin{enumerate}
+\item Draw \(m\) independent uniform indices from the block. Correct repeats by fresh observations as before. Given the checkpoint past, averaging also over the block, the corrected list is iid \(\bar P\). Keep the rich observations and independently replace each nonrich one by a draw from \(\xi/p\). The resulting list is iid \(\xi/p\) given that past.
+\item Independently draw \(n\) Bernoulli\((p/C)\) flags. Fill acceptance positions in order from the \(m\) values, using fresh independent \(\xi/p\) draws if more are needed. Fill rejection positions independently from \((Q_s-\xi/C)/(1-p/C)\). The resulting reference list \(W\) is iid \(Q_s\) given the checkpoint past. For \(N\) acceptances, \(\E N=np/C\ge4m\), so by the multiplicative Chernoff bound
+\[
+ \Pr(N<m)\le \exp(-9n\zeta/(32C))=:b_n .
+\]
+\item Without repeated raw indices and with \(N\ge m\), every rich masked hit in the raw sample occurs at a distinct position of the reference list. Thus for each \(h\) its raw rich \(M_D\)-masked hit fraction is bounded by
+\[
+ (n/m) U_n(W,M_D)+\ind\{\text{repeat}\}+\ind\{N<m\}.
+\]
+Average the auxiliary draws with the original path and dictionary fixed. The left side becomes exactly the realized rich omitted fraction for \(h\) in this block. The right side is measurable and independent of \(h\).
+\end{enumerate}
+On a past certificate \(B(Q_s,M_D)\le6e\), \eqref{eq:collision} bounds this majorant's conditional expectation by
+\(16Le+b_n+\binom m2/b\), since \(n/m\le2L\). On a bad past use \(1\). In both subsampling arguments the redraw coupling is analyzed without conditioning on absence of collisions.
+
+\subsection{A measurable finite-trace envelope}\label{sec:envelope}
+
+For a fixed block and dictionary parameter \(\theta\), pad the dictionary to \(K\) slots. At \(x\), activate each present predictor whose label has not appeared in an earlier present slot. The active slots therefore have distinct labels. Project the actual label to its matching active slot, or to \(0\) if there is no match. A slot prediction earns one exactly when it equals a nonzero projected outcome. Predicting an inactive slot in the original game can be implemented by a fixed default label, which cannot reduce the credited score.
+
+Fix \(m_0=m(1/16,1/16)\ge1\) and set \(a=2m_0\). On an ordered list \(x_1,\ldots,x_N\) consider assignments \(c\in\{0,\ldots,K\}^N\), with \(0\) undefined and every nonzero \(c_i\) active at \(x_i\). For each nonempty subset \(I\) of at most \(a\) defined indices require expected test error at most \(1/8\) for \(A_{m_0}\) trained and tested independently on the uniform list
+\((x_i,D_{c_i}(x_i))_{i\in I}\).
+The tests are finite averages of measurable functions, integrating the seed if needed. The admissible family and its maximum score against any slot list \(z\),
+\[
+ \mathcal F_\theta(x,z)=\max_{c\ {\rm admissible}}\sum_i\ind\{z_i=c_i\ne0\},
+\]
+are jointly measurable in \(\theta,x,z\). Coordinates are indices, so repeated inputs need not be identified.
+
+\begin{enumerate}
+\item Every \(h\) induces an admissible assignment via the first matching active slot or \(0\). Each tested sublist is realizable by \(h\), so expected error is at most \(1/16+1/16=1/8\). Thus \(\mathcal F_\theta\) dominates every credited comparator score.
+\item The family is hereditary under deleting coordinates or inserting new undefined coordinates, because only defined coordinates enter the tests. In particular a trace on any selected \(b\) positions extends by zeros to all \(bq\) pool positions below.
+\item For each pair of slots suppress all other entries to undefined. This binary partial class has VC dimension less than \(a\). Otherwise on \(a\) shattered indices both slots are active and every binary target passes the test on the full shattered list. Take independent fair target bits and \(m_0\) independent training indices. A fresh test index is unseen with probability at least \(1-m_0/a=1/2\). Its unseen bit is independent of the prediction, so expected error is at least \(1/4\), a contradiction. This holds even for repeated inputs: the bits attach to indices and the two labels at each index differ.
+\item By Alon, Hanneke, Holzman, and Moran~\cite[Theorem~12]{AHHM}, each such binary partial class on a finite domain has a bank of total disambiguations with log size \(O((a+1)\log^2(N+1))\). Take all products across pairs. At each index output the unique slot beating all others in the pairwise votes if it exists, and a fixed default otherwise. Each admissible assignment has a product agreeing on every defined coordinate: for every comparison involving the specified slot the chosen vote agrees there. The resulting total bank \(\mathcal B\) satisfies
+\[
+ \log|\mathcal B|=O(K^2(a+1)\log^2(N+1)).
+\]
+For \(K=1\) use a singleton bank.
+\end{enumerate}
+We use this bank only for a pointwise inequality on finite arrays. No measurable choice of a bank on varying domains is asserted.
+
+\subsection{Planted pools and a prior inequality}\label{sec:pools}
+
+Fix the block length \(b\) and \(\theta\). Allow any product schedule of independent pairs on \(X\times\{0,\ldots,K\}\) with input marginals dominated by \(\mu/\sigma\). Finite-slot conditional laws exist even on arbitrary measurable \(X\): take Radon--Nikodym derivatives of the joint submeasures relative to the input marginal and fix null sets. Take any finite prior on schedules \(\omega\), and write \(f_{t\omega}\) for the corresponding input density relative to \(\mu\) and \(\kappa_{t\omega}\) for the slot kernel. Observations do not depend on the learner's actions.
+
+In the planted law \(P\), place the actual input at a uniform random spot \(J_t\) of a \(q\)-entry pool \(V_t\), filling the other entries independently from \(\mu\); use fresh randomness each round. With respect to \(\mu^{\otimes q}\) and counting measure on the spot \(j\) and outcome \(y\), one step given \(\omega\) has density
+\[
+ q^{-1} f_{t\omega}(z_j)\kappa_{t\omega}(y\mid z_j).
+\]
+In the reference law \(R\), all pool entries are iid \(\mu\) independent of \(\omega\). In each round independently given the pools and \(\omega\), draw the spot with weights
+\[
+ w_{t\omega,j}(z)=f_{t\omega}(z_j)\Big/\sum_{i=1}^q f_{t\omega}(z_i),
+\]
+uniform if the denominator vanishes, then use the same outcome kernel at the selected entry. The learner is not given the hidden schedule. Including \(\omega\), we have \(P\ll R\) with likelihood
+\[
+ \frac{dP}{dR}=\prod_{t=1}^b \bar f_{t\omega}(V_t),\qquad
+ \bar f_{t\omega}(z)=q^{-1}\sum_{j=1}^q f_{t\omega}(z_j).
+\]
+A zero-weight pool has zero planted density. Under the reference product law given \(\omega\), each factor has mean one and variance at most \(1/(\sigma^2q)\). Single-step total variation is half its mean absolute deviation from one. Telescoping the product conditional on \(\omega\) and averaging gives
+\[
+ \TV(P,R)\le b/(2\sigma\sqrt q).
+\]
+
+Under \(P\), the spots and unselected entries through the current round are independent planting randomness in addition to the ordinary history and current input. Integrating out these extras gives a randomized ordinary policy with the same prior reward as any causal augmented policy. This marginalization only requires integration over a product law. Thus no augmented policy outperforms the unaugmented prior Bayes optimum under \(P\).
+
+Consider the reference Bayes policy seeing pools and spots through the current round and past outcomes. Its posterior weights are proportional to
+\[
+ \Pr(\omega)\prod_{i\le t}w_{i\omega,J_i}(V_i)
+ \prod_{i<t}\kappa_{i\omega}(y_i\mid V_{iJ_i}).
+\]
+Choose the slot maximizing posterior hit probability, breaking ties and handling null histories by fixed rules. Under \(R\), revealing only the future pool arrays does not change this posterior: they are independent of the hidden schedule and all generated past and current information. Future spots and outcomes are not revealed.
+
+Fix the entire pool array. All conditional computations here are finite sums over schedules, spots, and outcomes. On the \(N=bq\) positions take the bank of Section~\ref{sec:envelope}. By extension with undefined entries, the envelope on the selected \(b\) positions is bounded by the best selected-position reward of a bank member. For any fixed member, its current reward minus the Bayes reward lies in \([-1,1]\) and has conditional mean at most zero given the arrays, past spots and outcomes, and current spot. Hoeffding's lemma and iteration give
+\(\E_R\exp(\lambda\sum_t\text{difference}_t)\le\exp(b\lambda^2/2)\)
+conditional on the arrays, for \(\lambda>0\). Bounding the maximum by a log sum of exponentials and optimizing costs at most \(\sqrt{2b\log|\mathcal B|}\) in expectation, zero for a singleton. This bound holds pointwise before integration. Only the measurable envelope and Bayes reward are integrated.
+
+Transfer both scores in \([0,b]\) to \(P\) at cost at most \(2b\TV(P,R)\). The reference Bayes policy is causal under \(P\), so the marginalization argument applies. Taking \(q=b^4\), we conclude for every finite prior that its expected envelope minus the optimal ordinary prior reward is at most
+\begin{equation}\label{eq:bayes}
+ r_b=C_0 K\sqrt{b(a+1)}\log(b+1)+1/\sigma
+\end{equation}
+for a universal \(C_0\). Only this proof uses the prior.
+
+\subsection{Countable restriction and joint policy selection}\label{sec:policy}
+
+The dictionary parameter \(\theta\) is a finite tuple of training lists, presence flags, and seeds in a measurable space \((\Theta,\mathcal T)\), not necessarily standard Borel. For fixed \(T\) all lists can be padded, using finite unions of sample types. Evaluation is jointly measurable.
+
+Fix \(b,K\). The predicates for each finite assignment in Section~\ref{sec:envelope}, on \(b\) and \(bq\) coordinates, and the slot-validity tests, are events in \(\mathcal T\otimes\XX^{\otimes N}\) for the respective \(N\). Each such event uses only countably many generating rectangles: the sets generated by some countable subfamily form a sigma-field containing the generators. Collecting the input sides of the rectangles over these finitely many tests and coordinates gives a countably generated \(\GG\subseteq\XX\) independent of \(\theta\) and of the schedule. The envelope is measurable using just \(\mathcal T\) and \(\GG\) on the corresponding coordinates. Its bank properties are unchanged pointwise.
+
+Apply Section~\ref{sec:pools} on \((X,\GG,\mu|_{\GG})\). Every actual projected schedule restricts to a product of joint laws on the smaller input space and finite slots, preserving the marginal bound. The actual label maps need not be \(\GG\)-measurable since the reduced schedules allow arbitrary finite stochastic kernels. The PAC ledger still uses the full space.
+
+At round \(t\) the ordinary history \((x_{1:t},z_{<t})\) is dominated in law by
+\(\lambda_t=(\mu|_{\GG})^{\otimes t}\) times the uniform law on past slot outcomes including \(0\). Let \(\mathcal P\) be the finite product of simplex-valued \(L^\infty(\lambda_t)\) probability vectors over actions \(1,\ldots,K\). Positivity and unit sum are weak-\(*\) closed constraints on bounded vectors. Thus \(\mathcal P\) is compact convex by Banach--Alaoglu, and metrizable because \(L^1(\lambda_t)\) is separable by simple functions from a countable generating algebra. A schedule \(\tau\)'s expected policy reward \(R_\tau(p)\) is weak-\(*\) continuous affine: its coefficients are densities relative to \(\lambda_t\) of the joint history submeasures for each current nonzero outcome. Action histories are unnecessary since they do not affect observations. Define \(V_\tau(\theta)=\E_\tau\mathcal F_\theta\), measurable by finite-product integration.
+
+For any finite family of schedules there is a single \(p\) satisfying \(R_\tau(p)\ge V_\tau(\theta)-r_b\) throughout the family. Otherwise strictly separate the compact convex set of simultaneous reward vectors from the closed upper orthant above those thresholds. The separating weights must be nonnegative and can be normalized to a finite prior, contradicting \eqref{eq:bayes}. Compact intersection gives feasibility for all schedules at each \(\theta\).
+
+Choose a countable TV-dense set \((\tau_j)\) of reduced schedules independently of \(\theta\). All full-block laws have densities in the same separable \(L^1\) relative to \((\mu|_{\GG})^{\otimes b}\) times the uniform law on outcome strings. Every subset of a separable metric space is separable. By boundedness and TV continuity it suffices to enforce the countable inequalities. Starting from \(\mathcal P\), cover each compact parent by finitely many nonempty compact children of diameter at most \(2^{-n}\) at level \(n\). For a fixed child \(C\), feasibility is equivalent by compactness to the following tests for all \(m\ge1\):
+\[
+ \max_{p\in C}\min_{j\le m}\big[R_{\tau_j}(p)-V_{\tau_j}(\theta)+r_b\big]\ge0.
+\]
+Each test is measurable because the maximum value is Lipschitz in the finite threshold vector. Choose the first feasible child at each level. The limit of fixed representatives of these nested children gives a measurable \(\theta\mapsto p(\theta)\).
+
+To realize the equivalence classes jointly, use increasing finite partitions generating each history sigma-field. Average each action component over the current atom with respect to \(\lambda_t\), using a default on null atoms. Every coefficient is weak-\(*\) continuous in the policy. Take the pointwise limit if it exists in the simplex, default otherwise. For each policy this is a version by bounded martingale convergence. The representative is jointly measurable in policy and history, and domination makes it valid for every reduced schedule. For random \(\theta\) fixed at the block start, integrate with the product law of fresh future records holding the past fixed. No exceptional set common to all \(\theta\) is needed. Simulate actions with fresh independent uniform randomness.
+
+\subsection{Assembly and expectations}\label{sec:assembly}
+
+Run the ledger at the deterministic checkpoints. In each later block use the selected slot procedure with the frozen dictionary. Full observations are stored for ledger reads; the slot policy sees only \(\theta\) and its projected history. If the controller aborts, use a fixed padded dictionary and still run the slot policy, charging the entire omitted fraction on each bad block.
+
+Fix a path, learner seed, and \(h\). In any later block, split its hits into dictionary-credited and omitted hits. The former are bounded by \(\mathcal F_\theta\) regardless of dictionary quality. The latter are bounded by the common measurable majorants in Section~\ref{sec:omitted}. The actual learner's hits dominate its credited hits. Thus the sum of the envelope minus credited learner reward over later blocks, plus the first-block and omitted-hit bounds, majorizes the regret against every \(h\) simultaneously.
+
+Take the pointwise supremum over \(h\), then integrate the majorant over the learner's coins with the input path fixed. Since hindsight is independent of these coins this yields a measurable majorant for the integrand in Theorem~\ref{thm:current}. Integrating over inputs and using the policy guarantee from Sections~\ref{sec:pools} and~\ref{sec:policy} at each block start bounds the normalized regret uniformly by the following expression, with \(b_j=s_j-s_{j-1}\):
+\[
+\begin{aligned}
+ &\beta+1/T+\alpha+2e+\binom n2/T\\
+ &\quad+[\gamma+(\beta+1/T)/\sigma]/\alpha+\zeta+16Le+b_n\\
+ &\quad+\delta+\binom{B_0}{2}/(\beta T)+r\binom m2/T
+       +T^{-1}\sum_{j=2}^r r_{b_j}.
+\end{aligned}
+\]
+Here the term \(16Le\) uses \((n/m)(6e+2e)\le16Le\); each later block's collision cost \(\binom m2/b_j\) has weight \(b_j/T\). The failure bound multiplies the total later-block weight, which is at most one.
+
+Choose \(\alpha\) small, then \(\gamma\) and \(\beta=1/r\) small relative to \(\alpha\) and \(\sigma\alpha\), respectively, and choose \(\zeta,\delta\) small. Fix \(L\ge4/(\sigma\gamma\zeta)\), then \(e\) small relative to \(1/L\), and finally \(n\) large for the collision condition and binomial tail. With these choices \(K,a,B_0,r,m,n\) are finite and independent of \(T\). Letting \(T\) grow makes the finite sum of \eqref{eq:bayes} divided by \(T\) vanish. Sending the tolerance to zero proves the upper bound.
+
+The minimax quantity is nonnegative. If any \(h\in\HH\) is measurable take \(g_t=h\), \(\nu_t=\mu\). Even without such an \(h\), for finite \(Y\) average over all schedules of independent uniform constant labels. For each input path any fixed \(h\) averages \(T/|Y|\) hits, as does the learner by causality. The average of upper integrals dominates the upper integral of the average. For infinite \(Y\) take arbitrary finite subsets of size \(M\), obtaining a lower bound of \(-T/M\) from the learner's expected hits alone, and let \(M\) grow. This completes the proof of Theorem~\ref{thm:current}.\hfill\rule{.65ex}{.65ex}
+
+\section{Prefix labels: a realizable separation despite proper agnostic PAC learning}\label{sec:prefix}
+
+\begin{theorem}[Prefix labels]\label{thm:prefix}
+There exists a hypothesis class on \(X=[0,1]\) with standard Borel label space, jointly Borel evaluation, proper compression of size at most one, and a jointly Borel proper agnostic PAC learner, such that for every \(T\) and every measurable randomized online learner there are fixed deterministic Borel prefix label maps giving expected regret at least \(T/2\). The known input law is iid uniform and \(\sigma=1\); hindsight loss is zero almost surely.
+\end{theorem}
+
+\begin{proof}
+\textbf{Class.} A transcript of length \(m\ge1\) is a list of distinct points \(a_1,\dots,a_m\in[0,1]\) with associated bits \(b_1,\dots,b_m\). Let \(Y\) be the disjoint Borel union of these transcript spaces and a default label \(\bot\). A transcript \(\tau\) defines \(h_\tau(a_j)=\tau_{\le j}\), and \(h_\tau(x)=\bot\) elsewhere. Add \(h_\bot\equiv\bot\). The joint evaluation map is Borel on each length piece, because each case is decided by finitely many coordinate equalities and each prefix map is Borel.
+
+\textbf{Proper compression and agnostic PAC.}
+On a nonempty sample \(S=(x_i,y_i)_{i=1}^n\), the list \(h_{y_1},\ldots,h_{y_n}\) always contains an empirical minimizer. An optimum exists because the possible scores form a finite set. If an optimal transcript hypothesis hits a nondefault label, truncate it at its longest matching prefix. This retains every nondefault hit and preserves default hits because the support only shrinks. The truncated hypothesis is \(h_{y_i}\) for a matching example. If an optimum has no nondefault hit and a default label occurs, its score is no greater than that of \(h_\bot\), which is on the list. If no default label occurs either, the optimal score in this case is zero and any list entry suffices. Thus storing the earliest example minimizing empirical error among the list candidates, and reconstructing \(h_{y_i}\) from it, is proper Borel compression with exactly one stored example and no side information. This argument also permits inconsistent samples and repeated inputs.
+
+For any joint Borel distribution and \(n\ge2\), fix \(i\) and condition on example \(i\) alone. The predictor \(h_{y_i}\) is now fixed and the other \(n-1\) examples remain iid. One-sided Hoeffding and restoring the omitted observation give population risk at most empirical risk plus \(a+1/n\), except with probability \(\exp(-2(n-1)a^2)\). Apply this argument separately for each \(i\) and take a union bound, without conditioning on the winner or on the full list. For a fixed comparator within \(a\) of the optimal population risk, empirical risk is at most its population risk plus \(a\), except with probability \(\exp(-2na^2)\). The finite-list empirical minimizer thus has excess risk at most \(3a+1/n\) with failure probability at most \((n+1)\exp(-2(n-1)a^2)\). Take \(a=\varepsilon/4\) and \(n\) sufficiently large.
+
+\textbf{Lower bound.} Fix the learner and \(T\). For a deterministic bit word \(b\in\{0,1\}^T\), let \(g_t\) output the full transcript of the input prefix and first \(t\) bits, or \(\bot\) if that prefix repeats a point. The maps are Borel and do not use any future input or learner action. Uniform inputs are distinct almost surely, so the length-\(T\) transcript hypothesis always achieves zero hindsight loss on that event. Now average over a uniformly random word independent of inputs and coins. Conditional on all inputs, past bits and learner coins, the current prediction is fixed and the two labels associated with the current fair bit are distinct almost surely. The conditional probability of a mistake is at least \(1/2\), even for an improper prediction. Sum over rounds and select one deterministic word from the finite average achieving at least \(T/2\) expected regret. This word may depend on the learner and horizon, but is fixed before input and coin draws. The hindsight loss is measurable here: it is identically zero on the measurable full-probability set of distinct tuples, and on repeated tuples its finite-sample optimum can be computed by the finite-list rule above.
+In particular, realizability here is pathwise: the comparator may depend on the realized inputs. It is not one hypothesis chosen before the input draw.
+\end{proof}
+
+\section{Exact boundary}\label{sec:boundary}
+
+The positive theorem concerns current-only labeling and independent up-front input laws. Its ordinary-expectation form holds when the hindsight supremum is measurable or completion-measurable, for instance with a standard Borel input and label space and an analytic hypothesis parametrization with jointly Borel evaluation. The proof imposes no such parametrization for the upper-expectation guarantee. It does require joint measurability of PAC prediction, a measurable label diagonal, and measurable schedule maps. It does not assert a replacement for PAC rules that satisfy only abstract probability assertions with no operational joint measurability. Neither theorem treats adaptive input laws; the prefix counterexample uses a fixed product input law. The counterexample uses more than the current input but never future inputs. It is a strengthening of the original separation to protocol 2, not a new claim of priority on protocol 3.
+
+\paragraph{Verification scope.}
+Seven declaration checks in Lean 4.33.1 cover two finite ingredients: three in \texttt{LedgerCap} for the deterministic accounting behind the append bound (Section~\ref{sec:ledger}), and four in \texttt{PlantedPool} for the finite spot weights and likelihood identities, including the zero-weight case and common outcome kernel (Section~\ref{sec:pools}). The reported dependencies lie within \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. These checks do not formalize the learning algorithms, probabilistic transfers, measurable policy selection, or either theorem end to end.
+
+\paragraph{Disclosure.}
+AI assistance was used extensively in developing the arguments, preparing the manuscript and verification code, and checking the proofs. The checks described above do not constitute independent peer review.
+
+\begin{thebibliography}{4}
+\bibitem{RST}
+V.~Raman, U.~Subedi, and A.~Tewari,
+\emph{Smoothed Online Classification can be Harder than Batch Classification},
+Advances in Neural Information Processing Systems 37 (NeurIPS 2024).
+\href{https://proceedings.neurips.cc/paper_files/paper/2024/file/7ddf0b49a46f57b8d7835e942c45f7fe-Paper-Conference.pdf}{Official proceedings paper},
+\S 2.1, printed pp.~3--4, and Appendix A, Definition 4;
+\href{https://arxiv.org/abs/2405.15424}{arXiv:2405.15424}.
+
+\bibitem{AHHM}
+N.~Alon, S.~Hanneke, R.~Holzman, and S.~Moran,
+\emph{A Theory of PAC Learnability of Partial Concept Classes}.
+Theorem 12; \href{https://web.math.princeton.edu/\string~nalon/PDFS/PCC.pdf}{author PDF}.
+
+\bibitem{HMS}
+S.~Hanneke, S.~Moran, and J.~Shafer,
+\emph{A Trichotomy for Transductive Online Learning}, 2024,
+Claim~5.4. \href{https://arxiv.org/abs/2311.06428}{arXiv:2311.06428}.
+
+\bibitem{Blanchard}
+M.~Blanchard, \emph{Agnostic Smoothed Online Learning}, STOC 2025.
+Preprint title: \emph{Agnostic Smoothed Online Learning without Knowledge of the Base Measure}, \href{https://arxiv.org/abs/2410.05124}{arXiv:2410.05124}.
+\end{thebibliography}
+\end{document}

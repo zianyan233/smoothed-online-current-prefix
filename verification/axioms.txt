@@ -1,0 +1,7 @@
+'SmoothedLedger.cumulativeCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmoothedLedger.normalizedAppendCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmoothedLedger.appendCap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmoothedPool.weightedSpotSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmoothedPool.densityZeroEach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmoothedPool.likelihoodIdentity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmoothedPool.jointLikelihood' depends on axioms: [propext, Classical.choice, Quot.sound]
